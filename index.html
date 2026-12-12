@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kitspark Studio · Roomio</title>
+  <meta name="description" content="Roomio — move-in inspections, room blueprints, and roommate utility splitting by Kitspark Studio." />
+  <meta name="theme-color" content="#0B0E11" />
+  <link rel="icon" href="./logo.png" type="image/png" />
+  <style>
+    :root {
+      --bg: #0B0E11;
+      --surface: rgba(22, 26, 30, 0.88);
+      --surface-solid: #161A1E;
+      --text: #F4F6FA;
+      --muted: #939CAD;
+      --cyan: #00D2FF;
+      --coral: #FF6B4A;
+      --border: rgba(255, 255, 255, 0.09);
+      --header-bg: rgba(11, 14, 17, 0.82);
+      --btn-primary-bg: linear-gradient(135deg, var(--cyan), #38b6ff);
+      --btn-primary-fg: #0B0E11;
+      --ghost-bg: rgba(255,255,255,0.05);
+      --ghost-hover: rgba(255,255,255,0.1);
+      --stage-bg: radial-gradient(circle at 50% 30%, #1a2028 0%, #111418 100%);
+      --aura-opacity: 0.12;
+      --card-shadow: 0 24px 60px rgba(0,0,0,0.45);
+      --select-bg: #161A1E;
+      --pill-fg: var(--cyan);
+      --title-grad: linear-gradient(120deg, #ffffff 28%, #00D2FF 72%, #FF6B4A 100%);
+      --disclaimer-border: rgba(255, 107, 74, 0.28);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Hiragino Sans", "Segoe UI", "PingFang SC", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: hidden;
+      position: relative;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .aura-left, .aura-right {
+      position: fixed; width: 480px; height: 480px; border-radius: 50%;
+      filter: blur(130px); opacity: var(--aura-opacity); pointer-events: none; z-index: -1;
+    }
+    .aura-left { top: -140px; left: -120px; background: var(--coral); }
+    .aura-right { top: 60px; right: -140px; background: var(--cyan); }
+
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+    header {
+      position: sticky; top: 0; z-index: 60;
+      background: var(--header-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 68px; gap: 16px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 12px;
+      font-weight: 700; font-size: 16px; letter-spacing: 0.2px;
+      color: var(--text); text-decoration: none; white-space: nowrap;
+    }
+    .brand:hover { text-decoration: none; }
+    .brand-logo-wrap {
+      width: 34px; height: 34px; border-radius: 9px; overflow: hidden;
+      background: var(--surface-solid); display: grid; place-items: center;
+      border: 1px solid var(--border); flex-shrink: 0;
+    }
+    .brand-logo-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .brand-name { display: flex; flex-direction: column; line-height: 1.15; }
+    .brand-name strong { font-size: 14px; font-weight: 700; }
+    .brand-name span { font-size: 11px; font-weight: 500; color: var(--muted); }
+
+    .nav-right { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; justify-content: flex-end; }
+    .nav-links { display: flex; align-items: center; gap: 14px; font-size: 13px; white-space: nowrap; }
+    .nav-links a { color: var(--muted); transition: color 0.2s; }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+    .nav-controls { display: inline-flex; align-items: center; gap: 8px; }
+    select.site-select {
+      background: var(--select-bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 9px;
+      padding: 6px 10px; font-size: 12px; font-weight: 600;
+      cursor: pointer; outline: none; max-width: 128px;
+    }
+
+    .hero { padding: 72px 0 36px; text-align: center; }
+    .hero-emblem {
+      width: 84px; height: 84px; margin: 0 auto 22px;
+      border-radius: 22px; background: var(--surface-solid);
+      display: grid; place-items: center;
+      border: 1px solid var(--border);
+      box-shadow: 0 0 40px rgba(0, 210, 255, 0.12), 0 0 40px rgba(255, 107, 74, 0.1);
+      overflow: hidden;
+    }
+    .hero-emblem img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 14px; border-radius: 999px;
+      background: var(--ghost-bg);
+      border: 1px solid var(--border);
+      font-size: 12px; font-weight: 600; color: var(--pill-fg);
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-size: clamp(34px, 5vw, 52px);
+      line-height: 1.12; letter-spacing: -0.02em; margin-bottom: 16px;
+      background: var(--title-grad);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent; color: transparent;
+    }
+    .hero-lead {
+      color: var(--muted); font-size: 17px; max-width: 680px;
+      margin: 0 auto 28px; line-height: 1.7;
+    }
+    .hero-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--btn-primary-bg); color: var(--btn-primary-fg);
+      font-weight: 700; font-size: 14px;
+      padding: 11px 22px; border-radius: 11px; border: none;
+      text-decoration: none; display: inline-block;
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(0, 210, 255, 0.22);
+      text-decoration: none;
+    }
+    .btn-ghost {
+      background: var(--ghost-bg); color: var(--text);
+      border: 1px solid var(--border); font-weight: 600; font-size: 14px;
+      padding: 11px 22px; border-radius: 11px;
+      text-decoration: none; display: inline-block;
+    }
+    .btn-ghost:hover { background: var(--ghost-hover); text-decoration: none; }
+
+    .preview-section { padding: 12px 0 56px; }
+    .mac-frame {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 22px; overflow: hidden;
+      box-shadow: var(--card-shadow);
+    }
+    .mac-menubar {
+      height: 38px; padding: 0 16px;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; color: var(--muted); gap: 12px;
+    }
+    .preview-stage {
+      padding: 22px 20px;
+      background: var(--stage-bg);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .preview-card {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px 14px;
+      text-align: left; min-height: 126px;
+    }
+    .preview-card img {
+      width: 22px; height: 22px; display: block; margin-bottom: 10px;
+      filter: invert(78%) sepia(28%) saturate(900%) hue-rotate(155deg) brightness(105%) contrast(95%);
+    }
+    .preview-card h3 { font-size: 14px; margin-bottom: 6px; font-weight: 700; }
+    .preview-card p { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+    section { padding: 28px 0 56px; scroll-margin-top: 84px; }
+    section h2 {
+      font-size: 24px; margin-bottom: 20px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .dot-cyan, .dot-coral {
+      width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0;
+    }
+    .dot-cyan { background: var(--cyan); box-shadow: 0 0 10px rgba(0,210,255,0.35); }
+    .dot-coral { background: var(--coral); box-shadow: 0 0 10px rgba(255,107,74,0.3); }
+
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px;
+    }
+    .card h3 { font-size: 16px; margin-bottom: 8px; }
+    .card p { color: var(--muted); font-size: 14px; }
+
+    .price-card { position: relative; display: flex; flex-direction: column; gap: 8px; min-height: 100%; }
+    .price-card.featured {
+      border-color: color-mix(in srgb, var(--coral) 40%, var(--border));
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--coral) 18%, transparent);
+    }
+    .badge {
+      position: absolute; top: 14px; right: 14px;
+      font-size: 11px; font-weight: 700; color: #fff;
+      background: var(--coral); padding: 4px 10px; border-radius: 999px;
+    }
+    .price-amount { font-size: 30px; font-weight: 700; letter-spacing: -0.03em; }
+    .price-period { color: var(--muted); font-size: 13px; }
+    .price-note { color: var(--muted); font-size: 13px; flex: 1; }
+    .price-footnote {
+      margin-top: 16px; font-size: 13px; color: var(--muted);
+      background: var(--ghost-bg); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 16px;
+    }
+
+    .privacy-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px; padding: 22px;
+    }
+    .privacy-box.disclaimer {
+      border-color: var(--disclaimer-border);
+      background: color-mix(in srgb, var(--coral) 6%, var(--surface));
+    }
+    .privacy-box > .lead {
+      color: var(--text); font-size: 15px; margin-bottom: 14px;
+    }
+    .privacy-box ul { padding-left: 18px; color: var(--muted); }
+    .privacy-box li { margin-bottom: 12px; font-size: 14px; }
+    .privacy-box li strong { color: var(--text); font-weight: 650; }
+
+    .email-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .email-chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 14px; border-radius: 12px;
+      background: var(--ghost-bg); border: 1px solid var(--border);
+      color: var(--text); font-size: 14px; font-weight: 600; text-decoration: none;
+    }
+    .email-chip:hover { text-decoration: none; border-color: color-mix(in srgb, var(--cyan) 40%, var(--border)); }
+    .copy-btn {
+      background: var(--ghost-bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 10px; cursor: pointer; color: var(--muted); font-size: 12px; font-weight: 600;
+    }
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(12px);
+      background: var(--surface-solid); color: var(--text);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 10px 18px; font-size: 13px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: 0.22s ease; z-index: 100;
+      box-shadow: var(--card-shadow);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 40px;
+      color: var(--muted); font-size: 13px; text-align: center;
+    }
+    footer a { color: var(--muted); }
+    footer a:hover { color: var(--text); text-decoration: none; }
+
+    @media (max-width: 900px) {
+      .preview-stage { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: 1fr; }
+      .nav-links { gap: 12px; font-size: 13px; }
+      .brand-name span { display: none; }
+    }
+    @media (max-width: 720px) {
+      .grid { grid-template-columns: 1fr; }
+      .nav { height: auto; min-height: 68px; padding: 10px 0; flex-wrap: wrap; }
+      .nav-right { width: 100%; justify-content: space-between; }
+      .preview-stage { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body data-page="index" data-i18n-title="title" data-i18n-desc="desc">
+  <div class="aura-left" aria-hidden="true"></div>
+  <div class="aura-right" aria-hidden="true"></div>
+
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#top" data-scroll>
+        <span class="brand-logo-wrap"><img src="./ks-logo.jpg" alt="Kitspark Studio" /></span>
+        <span class="brand-name">
+          <strong>Kitspark Studio</strong>
+          <span>Roomio</span>
+        </span>
+      </a>
+      <div class="nav-right">
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#features" data-scroll data-i18n="nav_features">Features</a>
+          <a href="#pricing" data-scroll data-i18n="nav_pricing">Pricing</a>
+          <a href="#disclaimer" data-scroll data-i18n="nav_disclaimer">Disclaimer</a>
+          <a href="#privacy" data-scroll data-i18n="nav_privacy">Privacy</a>
+          <a href="#support" data-scroll data-i18n="nav_support">Support</a>
+        </nav>
+        <div class="nav-controls">
+          <label class="visually-hidden" for="lang-select" style="position:absolute;left:-9999px;">Language</label>
+          <select id="lang-select" class="site-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ja">日本語</option>
+            <option value="ko">한국어</option>
+            <option value="zh-Hans">简体中文</option>
+            <option value="zh-Hant">繁體中文</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="top">
+    <section class="hero">
+      <div class="hero-emblem"><img src="./logo.png" alt="Roomio" /></div>
+      <div class="pill" data-i18n="pill">iOS · Inspection · Blueprint · Utilities</div>
+      <h1 data-i18n="hero_title">Roomio</h1>
+      <p class="hero-lead" data-i18n="hero_lead">Move-in inspections, rectangular room blueprints, and roommate utility splitting — organized by house, with five-language UI.</p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="#pricing" data-scroll data-i18n="cta_pricing">View pricing</a>
+        <a class="btn-ghost" href="#disclaimer" data-scroll data-i18n="cta_disclaimer">Disclaimer &amp; support</a>
+      </div>
+    </section>
+
+    <div class="preview-section" id="preview">
+      <div class="mac-frame">
+        <div class="mac-menubar">
+          <span data-i18n="preview_bar">Roomio flow — house · inspect · blueprint · utilities</span>
+        </div>
+        <div class="preview-stage">
+          <div class="preview-card">
+            <img src="./assets/icons/lucide_house.svg" alt="" />
+            <h3 data-i18n="pv1_t">House switch</h3>
+            <p data-i18n="pv1_p">Top-level homes, clean switching.</p>
+          </div>
+          <div class="preview-card">
+            <img src="./assets/icons/lucide_clipboard-list.svg" alt="" />
+            <h3 data-i18n="pv2_t">Inspections</h3>
+            <p data-i18n="pv2_p">Per-house reports, photos, signatures.</p>
+          </div>
+          <div class="preview-card">
+            <img src="./assets/icons/lucide_ruler.svg" alt="" />
+            <h3 data-i18n="pv3_t">Blueprints</h3>
+            <p data-i18n="pv3_p">Rectangular rooms &amp; furniture layout.</p>
+          </div>
+          <div class="preview-card">
+            <img src="./assets/icons/lucide_receipt.svg" alt="" />
+            <h3 data-i18n="pv4_t">Utilities</h3>
+            <p data-i18n="pv4_p">Multi-currency bills &amp; Pro charts.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section id="features">
+      <h2><span class="dot-cyan"></span><span data-i18n="features_h2">What Roomio does</span></h2>
+      <div class="grid">
+        <div class="card">
+          <h3 data-i18n="f1_t">House-first switching</h3>
+          <p data-i18n="f1_p">Keep each home organized on its own, and switch between them in one tap.</p>
+        </div>
+        <div class="card">
+          <h3 data-i18n="f2_t">Per-house inspections</h3>
+          <p data-i18n="f2_p">Multiple move-in reports per house with photos, notes, and signatures.</p>
+        </div>
+        <div class="card">
+          <h3 data-i18n="f3_t">Print-ready PDF</h3>
+          <p data-i18n="f3_p">Export signed inspection PDFs for move-in handoff and your own records.</p>
+        </div>
+        <div class="card">
+          <h3 data-i18n="f4_t">Room dimensions &amp; layout</h3>
+          <p data-i18n="f4_p">Rectangular rooms with doors, windows, AC openings, and furniture placement.</p>
+        </div>
+        <div class="card">
+          <h3 data-i18n="f5_t">Utility ledger &amp; charts</h3>
+          <p data-i18n="f5_p">Track utility bills in multiple currencies, with Pro trend charts to spot patterns over time.</p>
+        </div>
+        <div class="card">
+          <h3 data-i18n="f6_t">Roommate sync (Pro)</h3>
+          <p data-i18n="f6_p">Share house data with roommates via a pairing code. The app speaks five languages.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <h2><span class="dot-coral"></span><span data-i18n="pricing_h2">Pricing</span></h2>
+      <div class="grid-3">
+        <div class="card price-card">
+          <h3 data-i18n="plan_monthly_t">Monthly</h3>
+          <div><span class="price-amount">$2.99</span> <span class="price-period" data-i18n="plan_monthly_period">/ month</span></div>
+          <p class="price-note" data-i18n="plan_monthly_p">Auto-renewing monthly subscription. Flexible access — cancel anytime.</p>
+        </div>
+        <div class="card price-card">
+          <h3 data-i18n="plan_yearly_t">Yearly</h3>
+          <div><span class="price-amount">$9.99</span> <span class="price-period" data-i18n="plan_yearly_period">/ year</span></div>
+          <p class="price-note" data-i18n="plan_yearly_p">Auto-renewing yearly subscription. Save about 72% compared with monthly.</p>
+        </div>
+        <div class="card price-card featured">
+          <span class="badge" data-i18n="plan_best">Best Value</span>
+          <h3 data-i18n="plan_lifetime_t">Lifetime</h3>
+          <div><span class="price-amount">$14.99</span> <span class="price-period" data-i18n="plan_lifetime_period">one-time</span></div>
+          <p class="price-note" data-i18n="plan_lifetime_p">One-time purchase. Pay once to unlock all Pro features forever.</p>
+        </div>
+      </div>
+      <p class="price-footnote" data-i18n="pricing_footnote">Prices shown are reference USD. The amount charged follows the App Store price in your region. Auto-renewing subscriptions can be managed or canceled anytime in Settings → Apple Account → Subscriptions.</p>
+    </section>
+
+    <section id="disclaimer">
+      <h2><span class="dot-coral"></span><span data-i18n="disclaimer_h2">Disclaimer</span></h2>
+      <div class="privacy-box disclaimer">
+        <p class="lead" data-i18n="disclaimer_lead">Roomio is a personal productivity tool. Please read these limits carefully before relying on any report, measurement, or bill figure.</p>
+        <ul>
+          <li><strong data-i18n="d1_t">Inspections &amp; deposit disputes</strong> — <span data-i18n="d1_p">Inspection reports, photos, and signatures are assistive records only. They are not legal advice, property quality certification, or a ruling on deposit / repair liability. Handover details must follow your lease and written confirmation with landlord, tenant, or management.</span></li>
+          <li><strong data-i18n="d2_t">Room sizes &amp; furniture layouts</strong> — <span data-i18n="d2_p">Space measurements and blueprints are for layout planning only. Measurement error, walls, pipes, baseboards, door/window swing, or real furniture sizes may differ. Always re-measure on site before construction or ordering.</span></li>
+          <li><strong data-i18n="d3_t">Utility bills, FX &amp; trends</strong> — <span data-i18n="d3_p">Utility entries, split calculations, and multi-currency conversion are for everyday logging and budgeting. Actual payable amounts follow your utility invoices and bank / payment-provider settlement.</span></li>
+          <li><strong data-i18n="d4_t">Storage &amp; iCloud sync</strong> — <span data-i18n="d4_p">Local data and iCloud sync depend on device storage, network, and Apple iCloud availability. Before moving or changing phones, export and back up important reports yourself.</span></li>
+          <li><strong data-i18n="d5_t">Subscriptions &amp; lifetime unlock</strong> — <span data-i18n="d5_p">Auto-renewing subscriptions can be managed or canceled anytime in iPhone Settings → Apple Account → Subscriptions. If purchase status looks wrong, tap Restore Purchases in the app or contact support.</span></li>
+        </ul>
+      </div>
+    </section>
+
+
+    <section id="privacy">
+      <h2><span class="dot-cyan"></span><span data-i18n="privacy_h2">Privacy Policy</span></h2>
+      <div class="privacy-box">
+        <p class="lead" data-i18n="privacy_lead">Kitspark Studio built Roomio to keep your home records practical and private. This page explains how data is stored and when it may move between devices.</p>
+        <ul>
+          <li><strong data-i18n="p1_t">On-device storage &amp; iCloud</strong> — <span data-i18n="p1_p">Inspection photos, annotations, signatures, room blueprints, and bill records stay on your device and, when you enable sync, in your own Apple iCloud account. If you use roommate pairing or shared-house features, only the data needed for sync and collaboration is transmitted for that purpose — not for unrelated advertising profiles.</span></li>
+          <li><strong data-i18n="p2_t">Purchases &amp; subscriptions</strong> — <span data-i18n="p2_p">In-app purchases and subscriptions are processed by the Apple App Store. We do not receive your full payment card details or your Apple ID password.</span></li>
+          <li><strong data-i18n="p3_t">Support email</strong> — <span data-i18n="p3_p">If you email kitspark.support@gmail.com for help, the message and any replies are used only to resolve your request and communicate with you.</span></li>
+          <li><strong data-i18n="p4_t">Updates &amp; contact</strong> — <span data-i18n="p4_p">This policy may change as Roomio features evolve. For privacy questions, contact kitspark.support@gmail.com.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="support">
+      <h2><span class="dot-cyan"></span><span data-i18n="support_h2">Support</span></h2>
+      <div class="card">
+        <p style="margin-bottom:12px;color:var(--muted);font-size:14px;" data-i18n="support_lead">Need help or technical support? Email us at:</p>
+        <div class="email-row">
+          <a class="email-chip" href="mailto:kitspark.support@gmail.com">kitspark.support@gmail.com</a>
+          <button type="button" class="copy-btn" data-copy="kitspark.support@gmail.com" data-i18n="copy">Copy</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <span data-i18n="footer">© 2026 Kitspark Studio · Roomio</span>
+      · <a href="#disclaimer" data-scroll data-i18n="footer_disclaimer">Disclaimer</a>
+      · <a href="#privacy" data-scroll data-i18n="footer_privacy">Privacy</a>
+      · <a href="#support" data-scroll data-i18n="footer_support">Support</a>
+      · <a href="mailto:kitspark.support@gmail.com">kitspark.support@gmail.com</a>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" data-i18n="copied">Copied</div>
+
+  <script src="./i18n.js"></script>
+  <script>
+    (function () {
+      const langSelect = document.getElementById("lang-select");
+
+      function scrollToHash(hash, updateHistory) {
+        if (!hash || hash === "#") return;
+        const id = decodeURIComponent(hash.replace(/^#/, ""));
+        if (id === "top") {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          if (updateHistory) {
+            const url = new URL(window.location.href);
+            history.replaceState({}, "", url.pathname + url.search);
+          }
+          return;
+        }
+        const el = document.getElementById(id);
+        if (!el) return;
+        const top = el.getBoundingClientRect().top + window.scrollY - 76;
+        window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+        if (updateHistory) {
+          const url = new URL(window.location.href);
+          url.hash = "#" + id;
+          history.replaceState({}, "", url.pathname + url.search + url.hash);
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const i18n = window.RoomioSiteI18n;
+        if (i18n) {
+          langSelect.value = i18n.detectLang();
+          langSelect.addEventListener("change", () => i18n.setLang(langSelect.value));
+        }
+
+        document.querySelectorAll("a[data-scroll]").forEach((a) => {
+          a.addEventListener("click", (e) => {
+            const href = a.getAttribute("href") || "";
+            if (!href.startsWith("#")) return;
+            e.preventDefault();
+            scrollToHash(href, true);
+          });
+        });
+
+        if (location.hash && location.hash !== "#") {
+          requestAnimationFrame(() => scrollToHash(location.hash, false));
+        }
+
+        const toast = document.getElementById("toast");
+        document.querySelectorAll("[data-copy]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const text = btn.getAttribute("data-copy");
+            try {
+              await navigator.clipboard.writeText(text);
+              toast.classList.add("show");
+              clearTimeout(toast._t);
+              toast._t = setTimeout(() => toast.classList.remove("show"), 1600);
+            } catch (_) {
+              window.prompt("Copy email", text);
+            }
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
